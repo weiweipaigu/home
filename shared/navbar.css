@@ -1,0 +1,7 @@
+/* Scoped to public shared menu; existing page layout stays intact. */
+[data-shared-navbar] a { flex-shrink: 0; }
+[data-shared-navbar] a[aria-current="page"] { color: var(--accent, #5d7a67); font-weight: 700; }
+[data-shared-navbar] a:focus-visible { outline: 2px solid var(--accent, #5d7a67); outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 640px) {
+  [data-shared-navbar] { min-width: 0; max-width: 100%; overflow-x: auto; }
+}
