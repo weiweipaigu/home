@@ -31,6 +31,15 @@ const mediaKey="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 let mediaManifest=Object.create(null);
 function mediaURL(slot){return mediaManifest[slot]||slot;}
 function mediaImage(img,slot){const target=mediaURL(slot);img.dataset.mediaSlot=slot;img.dataset.mediaTarget=target;if(!img.dataset.mediaBound){img.dataset.mediaBound='1';img.addEventListener('error',()=>{const fallback=img.dataset.mediaSlot;if(fallback&&img.dataset.mediaTarget!==fallback&&img.getAttribute('src')===img.dataset.mediaTarget){img.dataset.mediaTarget=fallback;img.classList.remove('broken');img.src=fallback;}});img.addEventListener('load',()=>img.classList.remove('broken'));}if(img.getAttribute('src')!==target)img.src=target;}
+function applyMediaManifest(manifest){
+ const next=Object.create(null);
+ for(const [slot,path] of Object.entries(manifest)){if(!mediaSlots.has(slot)||typeof path!=='string'||!(/^[a-zA-Z0-9/_-]+[.](webp|png|jpg|jpeg|mp4)$/.test(path))||!path.split('/').every(Boolean)||slot.endsWith('.mp4')!==path.endsWith('.mp4'))continue;next[slot]=mediaBase+'/storage/v1/object/public/site-media/'+path.split('/').map(encodeURIComponent).join('/');}
+ mediaManifest=next;
+ for(const img of document.querySelectorAll('img[src],img[data-media-slot]')){if(img===heroPhoto||img===el('factPhoto'))continue;const slot=img.dataset.mediaSlot||img.getAttribute('src');if(mediaSlots.has(slot))mediaImage(img,slot);}
+ if(heroChoice!=='video')mediaImage(heroPhoto,'assets/01_HERO/'+heroChoice);else if(heroPhoto.dataset.mediaSlot||mediaSlots.has(heroPhoto.getAttribute('src')))mediaImage(heroPhoto,heroPhoto.dataset.mediaSlot||heroPhoto.getAttribute('src'));
+ heroVideo.poster=mediaURL('assets/01_HERO/field-trip.webp');
+ if(activeSpot&&!popup.hidden){const f=facts[activeSpot.dataset.key];if(f)mediaImage(el('factPhoto'),'assets/02_Wildlife/'+f[2]);}
+}
 async function loadPublishedMedia(){
  try{
  const url=new URL(mediaBase+'/rest/v1/site_media_live');url.search=new URLSearchParams({select:'version_id,manifest',singleton:'eq.true',limit:'1'});
@@ -38,13 +47,7 @@ async function loadPublishedMedia(){
  if(!response.ok)throw Error('HTTP '+response.status);
  const rows=await response.json();const manifest=rows?.[0]?.manifest;
  if(!manifest||typeof manifest!=='object'||Array.isArray(manifest))throw Error('Invalid manifest');
- const next=Object.create(null);
- for(const [slot,path] of Object.entries(manifest)){if(!mediaSlots.has(slot)||typeof path!=='string'||!(/^[a-zA-Z0-9/_-]+[.](webp|png|jpg|jpeg|mp4)$/.test(path))||!path.split('/').every(Boolean)||slot.endsWith('.mp4')!==path.endsWith('.mp4'))continue;next[slot]=mediaBase+'/storage/v1/object/public/site-media/'+path.split('/').map(encodeURIComponent).join('/');}
- mediaManifest=next;
- for(const img of document.querySelectorAll('img[src],img[data-media-slot]')){if(img===heroPhoto||img===el('factPhoto'))continue;const slot=img.dataset.mediaSlot||img.getAttribute('src');if(mediaSlots.has(slot)&&next[slot])mediaImage(img,slot);}
- if(heroChoice!=='video')mediaImage(heroPhoto,'assets/01_HERO/'+heroChoice);else if(heroPhoto.dataset.mediaSlot||mediaSlots.has(heroPhoto.getAttribute('src')))mediaImage(heroPhoto,heroPhoto.dataset.mediaSlot||heroPhoto.getAttribute('src'));
- heroVideo.poster=mediaURL('assets/01_HERO/field-trip.webp');
- if(activeSpot&&!popup.hidden){const f=facts[activeSpot.dataset.key];if(f)mediaImage(el('factPhoto'),'assets/02_Wildlife/'+f[2]);}
+ applyMediaManifest(manifest);
  document.documentElement.dataset.mediaStatus='loaded';document.documentElement.dataset.mediaVersion=String(rows[0].version_id);
  }catch(e){document.documentElement.dataset.mediaStatus='fallback';console.info('素材清單未能讀取，沿用原始素材。');}
 }
@@ -64,7 +67,25 @@ heroVideo.addEventListener('error',heroPlaybackFailed);
 autoButton.onclick=()=>{autoHero=!autoHero;autoLabel();if(autoHero&&heroChoice==='video'&&heroVideo.ended)nextHero();else scheduleHero();};
 function visibilityHero(){if(!heroVisible||document.hidden){clearTimeout(heroTimer);heroVideo.pause();}else{if(heroChoice==='video'&&!heroVideo.ended)heroVideo.play().then(()=>{if(heroChoice==='video')heroPhoto.hidden=true;}).catch(()=>{if(heroChoice==='video')heroPlaybackFailed();});scheduleHero();}}
 document.addEventListener('visibilitychange',visibilityHero);if('IntersectionObserver'in window){new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;visibilityHero();},{threshold:.1}).observe(document.querySelector('.hero'));}autoLabel();if(autoHero)chooseHero('video');
-loadPublishedMedia();
+const previewOrigin='https://admin.weiweipaigu.com';
+const draftPreview=window.parent!==window&&new URLSearchParams(location.search).get('admin-preview')==='1';
+if(draftPreview){
+ document.documentElement.dataset.mediaStatus='waiting-preview';
+ document.querySelector('meta[name="robots"]').content='noindex, nofollow';
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))e.preventDefault();},true);
+ window.addEventListener('message',e=>{
+  if(e.origin!==previewOrigin||e.source!==window.parent||e.data?.type!=='site-media-preview'||typeof e.data.id!=='string')return;
+  try{
+   const manifest=e.data.manifest;
+   if(!manifest||typeof manifest!=='object'||Array.isArray(manifest))throw Error('Invalid preview');
+   applyMediaManifest(manifest);
+   failedHeroVideo=null;
+   if(heroChoice==='video')chooseHero('video');
+   document.documentElement.dataset.mediaStatus='draft-preview';
+   window.parent.postMessage({type:'site-media-preview-result',id:e.data.id,ok:true},previewOrigin);
+  }catch(e2){window.parent.postMessage({type:'site-media-preview-result',id:e.data.id,ok:false},previewOrigin);}
+ });
+}else loadPublishedMedia();
 
 
 (async()=>{const root=document.getElementById('partners'),list=document.getElementById('partnerList'),base='https://shopping.weiweipaigu.com/';try{const res=await fetch(base+'products.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!Array.isArray(data))return;const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const valid=v=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v));const rows=data.filter(p=>p&&p.visible!==false&&valid(p.startDate)&&valid(p.endDate)&&(!p.startDate||p.startDate<=today)&&(!p.endDate||p.endDate>=today)).sort((a,b)=>Number(a.order??9999)-Number(b.order??9999)).slice(0,3);if(!rows.length)return;const safe=v=>{try{const u=new URL(v,base);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};for(const p of rows){const a=document.createElement('a');a.className='partner-card';a.href=base+'#currentSection';const src=p.image&&safe(p.image);if(src){const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();a.append(img)}const body=document.createElement('div'),small=document.createElement('small'),title=document.createElement('strong');small.textContent='合作檔期中';title.textContent=p.title||p.brand||'合作商品';const dates=document.createElement('small');dates.className='partner-dates';const md=v=>v?v.slice(5).replace('-','/'):'未設定';dates.textContent='合作時間：'+md(p.startDate)+' to '+md(p.endDate);body.append(small,title,dates);a.append(body);list.append(a)}root.hidden=false;}catch(e){console.info('合作資料未能載入，保留頁尾連結。')}})();
