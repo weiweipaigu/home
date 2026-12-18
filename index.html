@@ -154,7 +154,7 @@ if(draftPreview){
  const strip=document.getElementById('routes');
  const base='https://aexhjnpskprtvpqbxriy.supabase.co';
  const key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFleGhqbnBza3BydHZwcWJ4cml5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMzExMjEsImV4cCI6MjEwMTkwNzEyMX0.sMiJ1m8BptiVgCjK43-3cXNLzDto49T8vsNt3ulDNmU";
- const categories={family_day:'親子自然探索',night:'夜間生態導覽',special:'特別活動'};
+ const categories={family_day:'親子自然探索',night:'夜間生態導覽',adult:'大人活動',special:'特別活動'};
  const url=new URL(base+'/rest/v1/routes');
  url.search=new URLSearchParams({select:'id,title,event_type,region,location,cover_image_path,short_description,suitable_months,sort_order',is_published:'eq.true',order:'sort_order.asc,id.asc',limit:'6'});
  try{
