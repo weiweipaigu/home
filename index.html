@@ -206,10 +206,12 @@ if(draftPreview){
   const response=await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+key},signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('HTTP '+response.status);
   const rows=await response.json();if(!Array.isArray(rows))throw Error('Invalid response');
+  let publishedIds=new Set();
+  try{const manifest=await fetch('https://explore.weiweipaigu.com/routes/published.json',{cache:'no-store',signal:AbortSignal.timeout(1800)});if(manifest.ok){const value=await manifest.json();if(Array.isArray(value.ids))publishedIds=new Set(value.ids.filter(id=>typeof id==='string'&&/^[1-9][0-9]*$/.test(id)));}}catch{}
   const fragment=document.createDocumentFragment();
   for(const r of rows){
    if(!r||!r.title)continue;
-   const a=document.createElement('a');a.className='route live-route';a.href='https://explore.weiweipaigu.com/?route='+encodeURIComponent(String(r.id));
+   const a=document.createElement('a');a.className='route live-route';a.href=publishedIds.has(String(r.id))?'https://explore.weiweipaigu.com/routes/'+encodeURIComponent(String(r.id))+'/':'https://explore.weiweipaigu.com/?route='+encodeURIComponent(String(r.id));
    const photo=document.createElement('div');photo.className='route-image route-cover-fallback';photo.textContent='自然探索';
    if(typeof r.cover_image_path==='string'&&r.cover_image_path){
     const parts=r.cover_image_path.split('/');
