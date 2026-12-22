@@ -1,0 +1,26 @@
+name: Home forest entry
+on:
+  pull_request:
+    paths:
+      - index.html
+      - tests/forest-entry.mjs
+      - .github/workflows/check-home-entry.yml
+permissions:
+  contents: read
+jobs:
+  responsive-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test links and responsive layout
+        run: node tests/forest-entry.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-forest-entry-previews
+          path: qa-output/
+          if-no-files-found: ignore
