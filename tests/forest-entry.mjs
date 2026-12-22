@@ -39,7 +39,12 @@ try{
   await capture('hero-'+width);
   const start=links;await js("document.querySelector('.forest-launch-link').focus()");await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await waitFor("document.title==='Destination verified'");assert.equal(links,start+1);
   await navigate();await js("document.querySelector('#night').click()");assert.equal(await js("document.querySelector('#scene').dataset.mode"),'night');await js("document.querySelector('#day').click()");assert.equal(await js("document.querySelector('#scene').dataset.mode"),'day');await js("document.querySelector('[data-key=thrush]').click()");assert.equal(await js("document.querySelector('#factPopup').hidden"),false);await js("document.querySelector('#factClose').click()");
-  await js("document.querySelector('.forest-game-entry').scrollIntoView({block:'center',behavior:'instant'})");await capture('forest-card-'+width);await click('.forest-game-entry');await waitFor("document.title==='Destination verified'");assert.equal(links,start+2);assert.deepEqual(errors,[]);
+  await js("document.querySelector('.forest-game-entry').scrollIntoView({block:'center',behavior:'instant'})");
+  await waitFor("document.querySelector('.forest-game-preview').complete&&document.querySelector('.forest-game-preview').naturalWidth>0");
+  const image=await js(`(()=>{const im=document.querySelector('.forest-game-preview'),text=document.querySelector('.forest-game-copy'),a=im.getBoundingClientRect(),b=text.getBoundingClientRect();return{alt:im.alt,naturalWidth:im.naturalWidth,ratio:im.naturalWidth/im.naturalHeight,actualRatio:a.width/a.height,width:a.width,right:a.right,textX:b.x,textY:b.y,imageBottom:a.bottom,imageX:a.x}})()`);
+  assert.ok(image.alt&&image.naturalWidth===1440&&image.width>100&&image.right<=width&&Math.abs(image.ratio-image.actualRatio)<.02,JSON.stringify(image));
+  if(mobile)assert.ok(image.imageBottom<=image.textY,JSON.stringify(image));else assert.ok(image.imageX<image.textX&&image.right<=image.textX,JSON.stringify(image));
+  await capture('forest-card-'+width);await click('.forest-game-entry');await waitFor("document.title==='Destination verified'");assert.equal(links,start+2);assert.deepEqual(errors,[]);
   console.log(width+'px: two links, keyboard navigation, no overflow, day/night and original discovery OK');
  }
 }finally{ws?.close();browser.kill();server.close();await sleep(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});}
