@@ -33,6 +33,13 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await navigate();
   const data=await js(`(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,right:r.right,y:r.y,bottom:r.bottom,height:r.height}};return{scroll:document.documentElement.scrollWidth,width:innerWidth,hero:rect('.forest-launch-link'),old:rect('.hero-actions .btn:first-child'),controls:rect('.hero-controls'),card:rect('.forest-game-entry'),hrefs:[...document.querySelectorAll('.forest-launch-link,.forest-game-entry')].map(a=>a.href),oldHref:document.querySelector('[data-site-link=forest_cta_url]').href}})()`);
+  const brand=await js(`(()=>({menu:[...document.querySelectorAll('.brand-nav .menu a')].map(a=>[a.dataset.brandKey,a.textContent.trim()]),current:document.querySelector('.brand-nav [aria-current=page]')?.dataset.brandKey,shopping:!!document.querySelector('.brand-nav [data-brand-key=shopping]'),mode:document.querySelector('#brandThemeMode').value,footer:!!document.querySelector('.footer a[href="https://shopping.weiweipaigu.com/"]'),logo:document.querySelector('.brand-nav img').getAttribute('src')}))()`);
+  assert.deepEqual(brand.menu.map(x=>x[0]),['home','explore','calendar','about']);assert.equal(brand.current,'home');assert.equal(brand.shopping,false);assert.ok(brand.footer&&brand.logo.endsWith('logo.webp'));
+  const mode='(()=>{const s=document.querySelector("#brandThemeMode");s.value=MODE;s.dispatchEvent(new Event("change"));return document.documentElement.dataset.brandTheme})()';
+  assert.equal(await js(mode.replace('MODE','"day"')),'day');
+  assert.equal(await js(mode.replace('MODE','"night"')),'night');
+  assert.equal(await js("document.querySelector('#scene').dataset.mode"),'day','page theme must not alter the forest game state');
+  await js(mode.replace('MODE','"auto"'));
   assert.deepEqual(data.hrefs,[destination,destination]);assert.equal(data.oldHref,'https://explore.weiweipaigu.com/');
   assert.ok(data.scroll<=width,JSON.stringify(data));for(const k of ['hero','card'])assert.ok(data[k].x>=0&&data[k].right<=width&&data[k].height>=44,JSON.stringify(data));
   assert.ok(data.hero.bottom<=data.controls.y&&data.old.bottom<=data.controls.y,'hero buttons overlap slideshow controls: '+JSON.stringify(data));
