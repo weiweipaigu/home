@@ -1,0 +1,27 @@
+name: Shared brand v1
+on:
+  pull_request:
+    paths:
+      - 'shared/brand-v1.*'
+      - 'shared/BRAND-V1.md'
+      - 'tests/brand-v1*'
+      - '.github/workflows/check-brand-v1.yml'
+permissions:
+  contents: read
+jobs:
+  responsive-brand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test shared component
+        run: node tests/brand-v1.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brand-v1-previews
+          path: qa-output/brand-v1/
+          if-no-files-found: ignore
