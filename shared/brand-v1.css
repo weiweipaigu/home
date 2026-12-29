@@ -1,0 +1,110 @@
+/* Mountain × Stream — shared brand v1. Opt in per page; legacy navbar unchanged. */
+:root {
+  --ww-forest:#183d36; --ww-stream:#377f83; --ww-mist:#f3f6f5;
+  --ww-night:#142832; --ww-amber:#c4773d; --ww-highlight:#ffd478;
+  --ww-bg:var(--ww-mist); --ww-card:#fff; --ww-surface:#e8efec;
+  --ww-text:#18332d; --ww-muted:#47625c; --ww-line:#d2ded9;
+  --ww-accent:#17666b; --ww-action:#126b70; --ww-action-text:#fff;
+  --ww-focus:#96602d; --ww-soft:#e4efeb;
+  --ww-font:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;
+  --ww-space:8px; --ww-radius:8px; --ww-control-radius:5px; --ww-max:1200px;
+}
+:root[data-ww-theme="night"] {
+  --ww-bg:var(--ww-night); --ww-card:#1d353e; --ww-surface:#203e45;
+  --ww-text:#e8f2ee; --ww-muted:#b3cbc6; --ww-line:#415b61;
+  --ww-accent:#9de2dc; --ww-action:#9de2dc; --ww-action-text:#142832;
+  --ww-focus:#f0b477; --ww-soft:#294950;
+}
+:root[data-ww-theme-page] {color-scheme:light}
+:root[data-ww-theme-page][data-ww-theme="night"] {color-scheme:dark}
+:root[data-ww-theme-page] body {background:var(--ww-bg);color:var(--ww-text);font-family:var(--ww-font)}
+.ww-header,.ww-header *,.ww-footer,.ww-footer *,.ww-button {box-sizing:border-box}
+.ww-header {
+  display:block; position:sticky; top:0; z-index:20;
+  background:var(--ww-forest); color:#fff; font:16px/1.65 var(--ww-font);
+  margin:0; padding:0; width:100%; border:0;
+}
+.ww-header-inner,.ww-footer-inner {width:min(calc(100% - 64px),var(--ww-max));margin:0 auto}
+.ww-header-inner {
+  min-height:78px; display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  gap:24px; align-items:center; padding:0;
+}
+.ww-brand {
+  display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none;
+  white-space:nowrap; font-size:clamp(.87rem,1.45vw,1.06rem); font-weight:700;
+  letter-spacing:.025em; min-width:0; min-height:44px;
+}
+.ww-brand img {
+  display:block;width:38px;height:38px;object-fit:contain;flex-shrink:0;
+  background:#fff;border-radius:50%;padding:3px;
+}
+.ww-nav {display:flex;align-items:stretch;gap:24px;min-width:0;padding:0;margin:0;font-size:.88rem}
+.ww-nav a {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;min-height:78px;min-width:44px;color:#e2efeb;text-decoration:none;
+  line-height:1.32;white-space:nowrap;border-bottom:3px solid transparent;padding-top:3px;
+}
+.ww-nav small {color:#bed8d1;font-size:.59rem;letter-spacing:.09em;font-weight:500}
+.ww-nav a[aria-current="page"] {color:#fff;border-bottom-color:#78c4c5;font-weight:700}
+.ww-nav a:hover {color:#fff;border-bottom-color:#c5dcd6}
+.ww-theme-control {display:flex;align-items:center;margin:0}
+.ww-theme-control select {
+  width:auto;background:#244941;color:#f7fffb;border:1px solid #769d94;
+  border-radius:5px;font:inherit;font-size:.8rem;min-height:44px;padding:6px 5px 6px 10px;cursor:pointer;
+}
+.ww-header a:focus-visible,.ww-header select:focus-visible {
+  outline:2px solid #f0b477;outline-offset:3px;
+}
+.ww-header [hidden],.ww-footer [hidden] {display:none!important}
+.ww-header[data-ww-page="home"] [data-ww-link="shopping"] {display:none!important}
+.ww-header:not(:has(.ww-theme-control)) .ww-header-inner {grid-template-columns:minmax(0,1fr) auto}
+.ww-footer {color:var(--ww-muted);font:14px/1.6 var(--ww-font);margin:0;padding:28px 0;border-top:1px solid var(--ww-line)}
+.ww-footer-inner {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.ww-footer-links {display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.ww-footer a {color:var(--ww-muted);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.ww-footer a:hover {color:var(--ww-accent)}
+/* Home keeps its existing dark editorial canvas rather than opting into page theme. */
+:root:not([data-ww-theme-page]) .ww-footer[data-ww-page="home"] {color:#b3cbc6;border-color:#415b61}
+:root:not([data-ww-theme-page]) .ww-footer[data-ww-page="home"] a {color:#b3cbc6}
+:root:not([data-ww-theme-page]) .ww-footer[data-ww-page="home"] a:hover {color:#ffd478}
+.ww-footer a:focus-visible,.ww-button:focus-visible {outline:2px solid var(--ww-focus);outline-offset:3px}
+.ww-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 15px;border:1px solid var(--ww-action);
+  background:var(--ww-action);color:var(--ww-action-text);
+  border-radius:var(--ww-control-radius);font:650 16px/1.4 var(--ww-font);text-decoration:none;cursor:pointer;
+}
+.ww-button--secondary {border-color:var(--ww-line);background:var(--ww-card);color:var(--ww-accent)}
+.ww-button:hover {text-decoration:underline;text-underline-offset:4px}
+.ww-surface {background:var(--ww-card);border:1px solid var(--ww-line);color:var(--ww-text);border-radius:var(--ww-radius)}
+@media(max-width:960px) {
+  .ww-header-inner,.ww-header:not(:has(.ww-theme-control)) .ww-header-inner {
+    grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding-top:10px
+  }
+  .ww-brand {grid-column:1;grid-row:1}
+  .ww-theme-control {grid-column:2;grid-row:1}
+  .ww-nav {grid-column:1/-1;grid-row:2;justify-content:space-between;gap:12px;width:100%;margin-top:5px}
+  .ww-nav a {min-height:49px}
+}
+@media(max-width:640px) {
+  .ww-header-inner,.ww-footer-inner {width:calc(100% - 32px)}
+  .ww-header-inner,.ww-header:not(:has(.ww-theme-control)) .ww-header-inner {gap:0 8px;padding-top:8px}
+  .ww-brand {font-size:.86rem;gap:6px}
+  .ww-brand img {width:30px;height:30px}
+  .ww-nav {gap:4px;font-size:.79rem}
+  .ww-nav a {min-height:48px}
+  .ww-nav small {font-size:.55rem;letter-spacing:.045em}
+  .ww-theme-control select {padding:5px 3px 5px 6px;font-size:.75rem}
+  .ww-footer {padding:22px 0}
+}
+@media(max-width:359px) {
+  .ww-brand span {font-size:.78rem;letter-spacing:0}
+  .ww-nav small {font-size:.48rem}
+  .ww-theme-control select {font-size:.69rem}
+}
+@media(max-width:300px) {
+  .ww-header-inner,.ww-header:not(:has(.ww-theme-control)) .ww-header-inner {grid-template-columns:1fr}
+  .ww-theme-control {grid-column:1;grid-row:2}
+  .ww-nav {grid-row:3;flex-wrap:wrap;justify-content:flex-start}
+  .ww-brand {white-space:normal}
+}
