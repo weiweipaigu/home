@@ -33,6 +33,9 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await navigate();
   const data=await js(`(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,right:r.right,y:r.y,bottom:r.bottom,height:r.height}};return{scroll:document.documentElement.scrollWidth,width:innerWidth,hero:rect('.forest-launch-link'),old:rect('.hero-actions .btn:first-child'),controls:rect('.hero-controls'),card:rect('.forest-game-entry'),hrefs:[...document.querySelectorAll('.forest-launch-link,.forest-game-entry')].map(a=>a.href),oldHref:document.querySelector('[data-site-link=forest_cta_url]').href}})()`);
+  const nav=await js(`(()=>[...document.querySelectorAll('.nav .menu a small')].map(el=>{const css=getComputedStyle(el);return{text:el.textContent,transform:css.textTransform,spacing:parseFloat(css.letterSpacing)/parseFloat(css.fontSize)}}))()`);
+  assert.deepEqual(nav.map(x=>x.text),['HOME','EXPLORE','CALENDAR','ABOUT']);
+  for(const label of nav){assert.equal(label.transform,'uppercase');assert.ok(Math.abs(label.spacing-(width<=640?.045:.09))<.001,JSON.stringify(label));}
   assert.deepEqual(data.hrefs,[destination,destination]);assert.equal(data.oldHref,'https://explore.weiweipaigu.com/');
   assert.ok(data.scroll<=width,JSON.stringify(data));for(const k of ['hero','card'])assert.ok(data[k].x>=0&&data[k].right<=width&&data[k].height>=44,JSON.stringify(data));
   assert.ok(data.hero.bottom<=data.controls.y&&data.old.bottom<=data.controls.y,'hero buttons overlap slideshow controls: '+JSON.stringify(data));
